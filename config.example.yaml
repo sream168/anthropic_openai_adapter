@@ -1,0 +1,89 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+  log_level: INFO
+  api_keys: []
+  allow_origins:
+    - "*"
+  enable_metrics: true
+
+openai:
+  base_url: "https://your-openai-compatible-api.example.com/v1"
+  chat_completions_path: "/v1/chat/completions"
+  models_path: "/v1/models"
+  api_key: "sk-your-upstream-key"
+
+  # 可选代理，支持 http/https/socks5
+  proxy: null
+
+  timeout_seconds: 180
+  connect_timeout_seconds: 30
+  read_timeout_seconds: 180
+  write_timeout_seconds: 180
+  max_connections: 200
+  max_keepalive_connections: 50
+
+  # v2：更稳的重试策略
+  retries: 3
+  retry_backoff_seconds: 0.8
+  retry_backoff_max_seconds: 8.0
+  retry_jitter_seconds: 0.3
+  retry_status_codes: [408, 409, 425, 429, 500, 502, 503, 504]
+
+  verify_ssl: true
+  trust_env: true
+
+  default_headers: {}
+
+  # v2：把这些链路追踪头透传给上游，方便接网关/日志系统
+  forward_request_headers:
+    - x-trace-id
+    - traceparent
+    - tracestate
+
+health:
+  # v2：/health 与 /health/ready 会主动探测上游可达性
+  upstream_readiness_check: true
+  readiness_timeout_seconds: 5
+
+token_count:
+  # v2：token 统计策略
+  # - estimate: 基于转换后的 OpenAI payload 估算（默认）
+  # - anthropic_text: 基于 Anthropic 文本内容粗略估算
+  # - openai_chat: 强制按 OpenAI chat payload 重新估算
+  strategy: estimate
+  return_estimated_header: true
+
+prompt_trim:
+  enabled: false
+  max_tokens_override: 4096
+  history_pairs_keep: 8
+  allowed_tools:
+    - Read
+    - Write
+    - Edit
+    - MultiEdit
+    - Bash
+    - Glob
+    - Grep
+    - LS
+    - WebFetch
+    - WebSearch
+    - TodoWrite
+
+model_map:
+  claude-sonnet-4-5:
+    upstream_model: gpt-4.1
+
+  claude-3-7-sonnet-latest:
+    upstream_model: gpt-4.1-mini
+
+  claude-opus-4-1:
+    upstream_model: gpt-4.1
+    api_key: null
+    base_url: null
+    extra_headers: {}
+    extra_body: {}
+
+  claude-3-5-haiku-latest:
+    upstream_model: gpt-4o-mini
